@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISPP-KBAT v3.3 — Extension + Rumusan</title>
+<style>
+:root{
+--bg:#f6f9ff; --card:#fff; --ink:#0b1b2b; --muted:#667085; --border:#e6eef8; --accent:#2563eb;
+--good:#16a34a; --mid:#f59e0b; --bad:#ef4444;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+.container{max-width:1100px;margin:auto;padding:16px}
+h1{margin:.2rem 0 1rem 0;font-size:1.4rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 22px rgba(10,45,90,.06);padding:14px;margin-bottom:12px}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+label{display:flex;flex-direction:column;gap:.3rem;font-size:.95rem}
+input,select,button,textarea{font:inherit;padding:.6rem .75rem;border-radius:.6rem;border:1px solid var(--border);background:#fff;min-height:38px}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.ghost{background:transparent}
+.badge{display:inline-block;padding:.15rem .55rem;border:1px solid var(--border);border-radius:.5rem;background:#f8fafc}
+.hint{color:var(--muted);font-size:.9rem}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{padding:.55rem .6rem;border-bottom:1px solid var(--border);text-align:left}
+.tbl th{background:#f1f5ff}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:.6rem}
+.kpi .box{background:#fff;border:1px solid var(--border);border-radius:.8rem;padding:.8rem}
+.kpi .big{font-size:1.6rem;font-weight:700}
+.pill{display:inline-block;padding:.1rem .5rem;border-radius:.5rem;font-weight:600}
+.pill.bad{background:#fee2e2;color:#991b1b}
+.pill.mid{background:#fef3c7;color:#92400e}
+.pill.good{background:#dcfce7;color:#166534}
+textarea{min-height:110px}
+@media print{
+body{background:#fff}
+.no-print{display:none!important}
+.print-wrap{display:block}
+.card{box-shadow:none;border-color:#ddd}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>ISPP-KBAT — <span class="hint">v3.3 Extension + Rumusan</span></h1>
+
+<!-- A: Kawalan Utama -->
+<section class="card">
+<div class="row" style="justify-content:space-between">
+<div class="row">
+<label>Mod
+<select id="mode">
+<option value="auto" selected>Auto ikut fail</option>
+<option value="guru">Guru (Maks 50)</option>
+<option value="murid">Murid (Maks 70)</option>
+</select>
+</label>
+<label>Import Rekod (CSV/JSON eksport v3.2)
+<input id="file" type="file" accept=".csv,.json">
+</label>
+<button id="btnParse" class="primary">Import</button>
+<button id="btnClear" class="ghost">Kosongkan</button>
+</div>
+<div class="row">
+<button id="btnExport" class="">Eksport Ringkasan CSV</button>
+<button id="btnPrint" class="ghost">Cetak / PDF</button>
+</div>
+</div>
+<div class="hint">Fail eksport dari ISPP-KBAT v3.2 (Guru/Murid). Sistem akan kira jumlah, peratus & tahap mengikut rubrik rasmi.</div>
+</section>
+
+<!-- B: Maklumat A–D -->
+<section class="card">
+<strong>Maklumat (Bahagian A–D)</strong>
+<div class="row" style="margin-top:.5rem">
+<label>Nama Pemantau <input id="pm_name" placeholder="Contoh: Pn. Amanina"></label>
+<label>Jawatan <input id="pm_role" placeholder="Contoh: PK Pentadbiran"></label>
+<label>Tarikh <input id="date" type="date"></label>
+</div>
+<div class="row">
+<label>Nama Sekolah <input id="sch_name" placeholder="Contoh: SK Contoh Jaya"></label>
+<label>Alamat Sekolah <input id="sch_addr" placeholder="Alamat…"></label>
+<label>No. Tel Sekolah <input id="sch_tel" placeholder="Telefon…"></label>
+<label>Emel Sekolah <input id="sch_email" type="email" placeholder="emel@moe.edu.my"></label>
+</div>
+<div class="row">
+<label>Kod Sekolah <input id="sch_code" placeholder="Contoh: ABC1234"></label>
+<label>Jenis Sekolah
+<select id="sch_type">
+<option value="">-</option><option>SK</option><option>SJKC</option><option>SJKT</option><option>SBP</option>
+</select>
+</label>
+<label>Gred Sekolah
+<select id="sch_grade"><option value="">-</option><option>A</option><option>B</option><option>C</option></select>
+</label>
+<label>Lokasi <select id="sch_loc"><option value="">-</option><option>B</option><option>LB</option><option>P</option></select></label>
+<label>PPD <input id="sch_ppd" placeholder="PPD…"></label>
+<label>Program Sekolah <input id="sch_prog" placeholder="TS25/ Sekolah Amanah/ …"></label>
+</div>
+<div class="row">
+<label>Nama Guru Dicerap <input id="t_name" placeholder="Nama guru…"></label>
+<label>Emel Guru <input id="t_email" type="email" placeholder="emel guru…"></label>
+<label>No. Tel Guru <input id="t_tel" placeholder="Telefon…"></label>
+<label>Opsyen <input id="t_opsyen" placeholder="Opsyen…"></label>
+<label>Pengalaman Mengajar (tahun) <input id="t_exp" type="number" min="0" step="1"></label>
+<label>Pengalaman Mengajar Mata Pelajaran (tahun) <input id="t_exp_subj" type="number" min="0" step="1"></label>
+</div>
+<div class="row">
+<label>Mata Pelajaran Dicerap <input id="klass_subj" placeholder="Contoh: Sains Tahun 4"></label>
+<label>Bil Murid (L) <input id="n_boy" type="number" min="0" step="1" value="0"></label>
+<label>Bil Murid (P) <input id="n_girl" type="number" min="0" step="1" value="0"></label>
+<label>Tahun/Tingkatan <input id="klass_lvl" placeholder="Contoh: 4 Melur"></label>
+<label>Tajuk/Topik <input id="topic" placeholder="Tajuk PdP…"></label>
+<label>Masa PdP <input id="time" placeholder="Contoh: 8:00–9:00"></label>
+</div>
+</section>
+
+<!-- C: KPI / Ringkasan pantas -->
+<section class="card">
+<div class="kpi">
+<div class="box"><div class="hint">Jumlah Skor</div><div id="k_sum" class="big">0</div></div>
+<div class="box"><div class="hint">Skor Maksimum</div><div id="k_max" class="big">—</div></div>
+<div class="box"><div class="hint">Peratus</div><div id="k_pct" class="big">0%</div></div>
+<div class="box"><div class="hint">Tahap</div><div id="k_lvl" class="big">—</div></div>
+</div>
+<div class="hint" id="det">\u00A0</div>
+</section>
+
+<!-- D: Bahagian E – Jadual Domain -->
+<section class="card">
+<strong>Bahagian E — Pengiraan Skor & Pencapaian</strong>
+<table class="tbl" style="margin-top:.6rem">
+<thead><tr><th>Domain</th><th>Skor</th><th>Maks</th><th>% Domain</th></tr></thead>
+<tbody id="tbE">
+<tr><td>Perancangan</td><td id="d1">0</td><td id="m1">—</td><td id="p1">0%</td></tr>
+<tr><td>Pelaksanaan</td><td id="d2">0</td><td id="m2">—</td><td id="p2">0%</td></tr>
+<tr><td>Refleksi</td><td id="d3">0</td><td id="m3">—</td><td id="p3">0%</td></tr>
+<tr><th>Jumlah</th><th id="dT">0</th><th id="mT">—</th><th id="pT">0%</th></tr>
+</tbody>
+</table>
+<div style="margin-top:.6rem">
+<span class="badge">Rubrik: ≤40 tidak memenuhi • 41–50 minimum • 51–60 sederhana • 61–80 baik • 81–100 cemerlang</span>
+</div>
+</section>
+
+<!-- E: Bahagian F – Refleksi (temu bual) -->
+<section class="card">
+<strong>Bahagian F — Refleksi (diisi semasa temu bual guru)</strong>
+<label style="margin-top:.5rem">1) Pandangan guru tentang PdP KBAT yang telah dilaksanakan
+<textarea id="ref_q1" placeholder="Tulis ringkasan pandangan…"></textarea>
+</label>
+<label>2) Penambahbaikan terhadap PdP KBAT (nyatakan perancangan)
+<textarea id="ref_q2" placeholder="Tindakan susulan/penambahbaikan…"></textarea>
+</label>
+</section>
+
+<!-- F: Bahagian G – Rumusan -->
+<section class="card">
+<strong>Bahagian G — Rumusan Keseluruhan Pemantau</strong>
+<textarea id="sum_monitor" placeholder="Rumusan keseluruhan…"></textarea>
+<div class="row" style="margin-top:.6rem">
+<label>Tandatangan Pemantau (nama ringkas) <input id="sign" placeholder="cth: (Amanina)"></label>
+<label>Tarikh Rumusan <input id="sum_date" type="date"></label>
+</div>
+</section>
+
+<!-- G: Simpan/Load -->
+<section class="card no-print">
+<div class="row" style="justify-content:space-between">
+<div class="row">
+<button id="btnSave" class="primary">Simpan Rekod</button>
+<button id="btnLoad" class="">Lihat Rekod Tersimpan</button>
+<button id="btnWipe" class="ghost">Kosongkan Semua Rekod</button>
+</div>
+<div class="row">
+<span class="hint" id="msg">—</span>
+</div>
+</div>
+<div id="list" style="margin-top:.6rem"></div>
+</section>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+$('date').value=today(); $('sum_date').value=today();
+
+// ====== STATE ======
+let state = {
+mode:'auto', // guru|murid|auto
+sum:0, max:0, pct:0, lvl:'',
+d1:0,d2:0,d3:0, m1:0,m2:0,m3:0,
+raw:[], meta:{}
+};
+
+// ====== PARSER ======
+$('btnParse').onclick=async()=>{
+const f=$('file').files[0];
+if(!f){ alert('Pilih fail CSV/JSON terlebih dahulu.'); return; }
+const txt = await f.text();
+if(/\{|\[/.test(txt.trim()[0]||'')){
+// JSON eksport v3.2
+try{ const j = JSON.parse(txt); fromJSON(j); render(); ok('Import JSON berjaya.'); }catch(e){ err('Gagal baca JSON: '+e.message); }
+}else{
+fromCSV(txt); render(); ok('Import CSV berjaya.');
+}
+};
+$('btnClear').onclick=()=>{ state={mode:'auto',sum:0,max:0,pct:0,lvl:'',d1:0,d2:0,d3:0,m1:0,m2:0,m3:0,raw:[],meta:{}}; render(); ok('Dik osongkan.'); };
+
+function fromJSON(j){
+// Terima bentuk {mode, rows:[{domain,score,max},...], meta:{...}} atau eksport asal v3.2 (per-item)
+state.raw=[]; state.meta=j.meta||{};
+if(j.rows){ state.raw = j.rows; }
+else if(Array.isArray(j)){
+state.raw = j; // fallback
+}
+aggregate();
+}
+
+function fromCSV(text){
+const lines = text.replace(/\\r\\n/g,'\r\n').split(/\r?\n/).filter(l=>l.trim());
+if(!lines.length) throw new Error('CSV kosong');
+const delim = ((lines[0].match(/;/g)||[]).length > (lines[0].match(/,/g)||[]).length) ? ';' : ',';
+const headers = splitRow(lines[0],delim).map(h=>h.trim().toLowerCase());
+const rows=[];
+for(let i=1;i<lines.length;i++){
+const cells=splitRow(lines[i],delim);
+if(cells.length===1) continue;
+const o={}; headers.forEach((h,j)=>o[h]=(cells[j]??'').trim());
+rows.push(o);
+}
+// Cuba baca pelbagai format eksport:
+// 1) Baris domain ringkas: domain,skor,max
+// 2) Per-item: domain,item,skor (max deduce 5)
+// 3) Ada lajur 'mode' atau 'mod'
+state.meta.modeCSV = pick(oGet(rows, ['mode','mod']));
+state.meta.teacher = pick(oGet(rows, ['guru','teacher','nama_guru']));
+state.meta.school = pick(oGet(rows, ['sekolah','school']));
+// Tukar kepada {domain,score,max}
+const out=[];
+rows.forEach(r=>{
+const domain = (r['domain']||r['dom']||r['bahagian']||'').toString().toLowerCase();
+const dkey = domain.startsWith('peranc')||domain==='d1'?'D1'
+: domain.startsWith('pelaks')||domain==='d2'?'D2'
+: domain.startsWith('refle')||domain==='d3'?'D3' : '';
+if(!dkey){
+// Cuba baca fail per-item (ada 'komponen' / 'item')
+const dm = r['dm']||r['domain_kod']||r['kod']||'';
+if(/d1/i.test(dm)||/peranc/i.test(r['kump']||'')) addPerItem('D1', r);
+else if(/d2/i.test(dm)||/pelaks/i.test(r['kump']||'')) addPerItem('D2', r);
+else if(/d3/i.test(dm)||/refle/i.test(r['kump']||'')) addPerItem('D3', r);
+return;
+}
+const s = toNum(r['skor']||r['score']);
+const mx = toNum(r['max']||r['maks']||r['max_score']);
+if(!isNaN(s)){
+out.push({domain:dkey, score:s, max: !isNaN(mx)?mx:undefined});
+}
+});
+function addPerItem(dk,r){
+const s=toNum(r['skor']||r['score']||r['markah']);
+const mx=toNum(r['max']||r['maks']); // jika tiada, anggap 5
+if(!isNaN(s)) out.push({domain:dk, score:s, max: !isNaN(mx)?mx:5});
+}
+state.raw = out;
+aggregate();
+}
+
+function splitRow(line,delim){
+const out=[]; let cur='',q=false;
+for(let i=0;i<line.length;i++){
+const ch=line[i];
+if(ch=='"'){ if(q && line[i+1]=='"'){cur+='"'; i++;} else q=!q; }
+else if(ch==delim && !q){ out.push(cur); cur=''; }
+else cur+=ch;
+}
+out.push(cur); return out;
+}
+function toNum(x){ const n=+String(x||'').replace(/[^\d.\-]/g,''); return isNaN(n)?NaN:n; }
+function pick(arr){ return (arr||[]).find(v=>v) || ''; }
+function oGet(rows, keys){
+// pulangkan array nilai pertama setiap key
+return keys.map(k=>{
+const r = rows.find(x=>k in x);
+return r? r[k] : '';
+});
+}
+
+// ====== AGREGAT ======
+function aggregate(){
+const modeSel = $('mode').value;
+const sums = {D1:0,D2:0,D3:0}, maxs={D1:0,D2:0,D3:0};
+state.raw.forEach(r=>{
+if(!['D1','D2','D3'].includes(r.domain)) return;
+sums[r.domain]+= (toNum(r.score)||0);
+const mx = toNum(r.max); maxs[r.domain]+= (isNaN(mx)?0:mx);
+});
+// Tentukan maks jika fail tak beri 'max'
+let maxTotal = (maxs.D1+maxs.D2+maxs.D3);
+let modeFinal = modeSel;
+if(modeFinal==='auto'){
+// jika max kosong, anggarkan
+if(maxTotal<=0){
+// heuristik: jika jumlah skor > 55 -> murid; jika <=55 -> guru
+const tmp = (sums.D1+sums.D2+sums.D3);
+modeFinal = tmp>55 ? 'murid':'guru';
+}else{
+modeFinal = (maxTotal>55)?'murid':'guru';
+}
+}
+if(maxTotal<=0){
+if(modeFinal==='guru'){maxs.D1=15;maxs.D2=25;maxs.D3=10;}
+else {maxs.D1=15;maxs.D2=35;maxs.D3=20;} // murid
+maxTotal = maxs.D1+maxs.D2+maxs.D3;
+}
+const sumTotal = sums.D1+sums.D2+sums.D3;
+const pct = maxTotal? Math.round((sumTotal/maxTotal)*100):0;
+const lvl = rubric(pct).label;
+state.mode = modeFinal;
+state.d1=sums.D1; state.d2=sums.D2; state.d3=sums.D3;
+state.m1=maxs.D1; state.m2=maxs.D2; state.m3=maxs.D3;
+state.sum=sumTotal; state.max=maxTotal; state.pct=pct; state.lvl=lvl;
+}
+
+function rubric(p){
+if(p<=40) return {cls:'pill bad', label:'Tidak memenuhi minimum'};
+if(p<=50) return {cls:'pill mid', label:'Minimum'};
+if(p<=60) return {cls:'pill mid', label:'Sederhana'};
+if(p<=80) return {cls:'pill good', label:'Baik'};
+return {cls:'pill good', label:'Cemerlang'};
+}
+
+// ====== RENDER ======
+$('mode').addEventListener('change', ()=>{ aggregate(); render(); });
+function render(){
+// KPI
+$('k_sum').textContent=state.sum;
+$('k_max').textContent=state.max||'—';
+$('k_pct').textContent=(state.pct||0)+'%';
+const r=rubric(state.pct);
+$('k_lvl').innerHTML=`<span class="${r.cls}">${state.lvl||'—'}</span>`;
+$('det').textContent = `Mod: ${state.mode.toUpperCase()} • D1=${state.d1}/${state.m1} • D2=${state.d2}/${state.m2} • D3=${state.d3}/${state.m3}`;
+// Table
+$('d1').textContent=state.d1; $('m1').textContent=state.m1||'—'; $('p1').textContent=pct(state.d1,state.m1);
+$('d2').textContent=state.d2; $('m2').textContent=state.m2||'—'; $('p2').textContent=pct(state.d2,state.m2);
+$('d3').textContent=state.d3; $('m3').textContent=state.m3||'—'; $('p3').textContent=pct(state.d3,state.m3);
+$('dT').textContent=state.sum; $('mT').textContent=state.max||'—'; $('pT').textContent=pct(state.sum,state.max);
+}
+function pct(a,b){ return b? Math.round((a/b)*100)+'%':'—'; }
+
+// ====== SIMPAN / LOAD ======
+const KEY='ispp_kbat_v33_records';
+$('btnSave').onclick=()=>{
+const rec = makeRecord();
+const arr = load(KEY) || [];
+arr.unshift(rec);
+save(KEY,arr);
+ok('Rekod disimpan.');
+renderList();
+};
+$('btnLoad').onclick=()=>renderList();
+$('btnWipe').onclick=()=>{ if(confirm('Padam semua rekod tersimpan?')){ localStorage.removeItem(KEY); renderList(); ok('Semua rekod dipadam.'); } };
+
+function makeRecord(){
+const meta={
+date:$('date').value, mode:state.mode, pct:state.pct, lvl:state.lvl,
+d1:state.d1, d2:state.d2, d3:state.d3, m1:state.m1, m2:state.m2, m3:state.m3, sum:state.sum, max:state.max,
+pm_name:$('pm_name').value, pm_role:$('pm_role').value,
+sch_name:$('sch_name').value, sch_addr:$('sch_addr').value, sch_tel:$('sch_tel').value, sch_email:$('sch_email').value,
+sch_code:$('sch_code').value, sch_type:$('sch_type').value, sch_grade:$('sch_grade').value, sch_loc:$('sch_loc').value,
+sch_ppd:$('sch_ppd').value, sch_prog:$('sch_prog').value,
+t_name:$('t_name').value, t_email:$('t_email').value, t_tel:$('t_tel').value, t_opsyen:$('t_opsyen').value,
+t_exp:$('t_exp').value, t_exp_subj:$('t_exp_subj').value,
+klass_subj:$('klass_subj').value, n_boy:+$('n_boy').value||0, n_girl:+$('n_girl').value||0,
+klass_lvl:$('klass_lvl').value, topic:$('topic').value, time:$('time').value,
+ref_q1:$('ref_q1').value, ref_q2:$('ref_q2').value, sum_monitor:$('sum_monitor').value,
+sign:$('sign').value, sum_date:$('sum_date').value
+};
+return {id:Date.now(), meta};
+}
+function renderList(){
+const arr=load(KEY)||[];
+if(!arr.length){ $('list').innerHTML='<div class="hint">Tiada rekod.</div>'; return; }
+const html = ['<table class="tbl"><thead><tr><th>Tarikh</th><th>Mod</th><th>%</th><th>Tahap</th><th>Guru</th><th>Sekolah</th><th>Aksi</th></tr></thead><tbody>'];
+arr.forEach((r,i)=>{
+html.push(`<tr>
+<td>${esc(r.meta.date||'')}</td>
+<td>${(r.meta.mode||'').toUpperCase()}</td>
+<td>${r.meta.pct||0}%</td>
+<td>${esc(r.meta.lvl||'')}</td>
+<td>${esc(r.meta.t_name||'')}</td>
+<td>${esc(r.meta.sch_name||'')}</td>
+<td>
+<button data-i="${i}" class="ghost load">Muat</button>
+<button data-i="${i}" class="ghost del">Padam</button>
+</td>
+</tr>`);
+});
+html.push('</tbody></table>');
+$('list').innerHTML=html.join('');
+$('list').querySelectorAll('.load').forEach(b=>b.onclick=()=>loadRecord(+b.dataset.i));
+$('list').querySelectorAll('.del').forEach(b=>b.onclick=()=>delRecord(+b.dataset.i));
+}
+function loadRecord(i){
+const arr=load(KEY)||[]; const r=arr[i]; if(!r) return;
+// isi meta ke borang
+const m=r.meta; const set=(id,v)=>{ if($(id)) $(id).value=v||''; };
+Object.keys(m).forEach(k=>set(k,m[k]));
+// isi state
+state.mode=m.mode||state.mode; state.d1=m.d1; state.d2=m.d2; state.d3=m.d3;
+state.m1=m.m1; state.m2=m.m2; state.m3=m.m3; state.sum=m.sum; state.max=m.max; state.pct=m.pct; state.lvl=m.lvl;
+render(); ok('Rekod dimuat.');
+}
+function delRecord(i){
+const arr=load(KEY)||[]; arr.splice(i,1); save(KEY,arr); renderList();
+}
+function load(k){ try{return JSON.parse(localStorage.getItem(k)||'');}catch(e){return null} }
+function save(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+
+// ====== EKSPORT CSV ======
+$('btnExport').onclick=()=>{
+const m=makeRecord().meta;
+const lines=['tarikh,mod,peratus,tahap,d1,d2,d3,m1,m2,m3,jumlah,max,pemantau,jawatan,sekolah,kelas_tahun,tajuk,masa,guru,emel_guru,tel_guru,lelaki,perempuan,refleksi1,refleksi2,rumusan'];
+const row=[m.date,(m.mode||'').toUpperCase(),m.pct,m.lvl,m.d1,m.d2,m.d3,m.m1,m.m2,m.m3,m.sum,m.max,
+csvEsc(m.pm_name),csvEsc(m.pm_role),csvEsc(m.sch_name),csvEsc(m.klass_lvl),csvEsc(m.topic),csvEsc(m.time),
+csvEsc(m.t_name),csvEsc(m.t_email),csvEsc(m.t_tel),m.n_boy,m.n_girl,csvEsc(m.ref_q1),csvEsc(m.ref_q2),csvEsc(m.sum_monitor)];
+lines.push(row.join(','));
+download(lines.join('\n'),`ispp_kbat_summary_${m.date}.csv`,'text/csv');
+};
+
+// ====== CETAK ======
+$('btnPrint').onclick=()=>window.print();
+
+// ====== UTIL ======
+function csvEsc(s){ s=(s==null?'':String(s)); return /[",\n]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s; }
+function download(content, name, type){
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([content],{type:type||'text/plain'}));
+a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+function ok(t){ $('msg').textContent=t; $('msg').style.color='#166534'; }
+function err(t){ $('msg').textContent=t; $('msg').style.color='#991b1b'; }
+function esc(s){ return (s||'').replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+// mula
+render();
+})();
+</script>
+</body>
+</html>
